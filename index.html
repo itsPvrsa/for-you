@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>برای تو 🍓</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #21122a;
+      --bg-2: #3a1d44;
+      --bg-3: #682f5c;
+      --pink: #f9a8d4;
+      --pink-bright: #fbcfe8;
+      --rose: #f472b6;
+      --lavender: #d8b4fe;
+      --card-bg: rgba(255, 245, 250, 0.94);
+      --text: #3b1f33;
+      --muted: #7c4d6b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #5a2757 0%, var(--bg-2) 45%, var(--bg-1) 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* Floating bokeh & stars canvas */
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 110px;
+    }
+
+    /* Cover / Tap-to-Open Screen */
+    .cover-screen {
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      color: #fff5fa;
+      padding: 36px 24px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(249, 168, 212, 0.3);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .cover-screen.hidden {
+      display: none;
+    }
+
+    .envelope-icon {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(244, 114, 182, 0.28), rgba(216, 180, 254, 0.28));
+      border: 1.5px solid rgba(249, 168, 212, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(244, 114, 182, 0.45);
+      }
+      50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 28px 8px rgba(244, 114, 182, 0.25);
+      }
+    }
+
+    .cover-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--pink-bright);
+    }
+
+    .cover-sub {
+      font-size: 0.95rem;
+      font-weight: 300;
+      line-height: 1.7;
+      margin: 0 0 28px;
+      color: rgba(255, 235, 245, 0.85);
+    }
+
+    .open-btn {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, #ec4899, #a855f7);
+      padding: 14px 34px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(236, 72, 153, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .open-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Letter Card */
+    .letter-card {
+      display: none;
+      width: 100%;
+      max-width: 540px;
+      background: var(--card-bg);
+      border-radius: 26px;
+      padding: 34px 26px 30px;
+      border: 1.5px solid rgba(249, 168, 212, 0.6);
+      box-shadow: 0 24px 70px rgba(15, 5, 24, 0.55);
+      position: relative;
+      animation: cardReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .letter-card.visible {
+      display: block;
+    }
+
+    @keyframes cardReveal {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .letter-card::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 18px;
+      border: 1px dashed rgba(219, 39, 119, 0.22);
+      pointer-events: none;
+    }
+
+    .letter-header {
+      text-align: center;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(219, 39, 119, 0.14);
+    }
+
+    .letter-badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #9d174d;
+      background: #fce7f3;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .letter-body {
+      font-size: 1.03rem;
+      line-height: 2.05;
+      font-weight: 400;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .letter-body p {
+      margin: 0 0 16px;
+    }
+
+    .letter-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .signature {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(219, 39, 119, 0.14);
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #be185d;
+    }
+
+    /* Sticky Mini Music Player */
+    .player-bar {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 480px;
+      z-index: 10;
+      background: rgba(33, 18, 42, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(249, 168, 212, 0.35);
+      border-radius: 20px;
+      padding: 12px 16px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+      color: #fff;
+      direction: ltr;
+    }
+
+    .player-bar.visible {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .play-toggle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #ec4899, #a855f7);
+      color: #fff;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.4);
+    }
+
+    .track-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .track-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #fdf2f8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 6px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f472b6, #d8b4fe);
+      border-radius: 999px;
+      transition: width 0.15s linear;
+    }
+
+    .time-label {
+      font-size: 0.72rem;
+      color: rgba(255, 235, 245, 0.75);
+      font-variant-numeric: tabular-nums;
+      min-width: 34px;
+      text-align: right;
+    }
+
+    @media (max-width: 420px) {
+      .letter-card {
+        padding: 26px 20px 24px;
+      }
+      .letter-body {
+        font-size: 0.97rem;
+        line-height: 1.95;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky-canvas"></canvas>
+
+  <div class="wrapper">
+    <!-- Step 1: Tap-to-Open Cover -->
+    <div class="cover-screen" id="coverScreen">
+      <div class="envelope-icon">💌</div>
+      <h1 class="cover-title">یه نامه از طرف پارسا</h1>
+      <p class="cover-sub">صدای گوشیت رو باز کن و بزن روی دکمه‌ی زیر</p>
+      <button class="open-btn" id="openBtn">باز کردن نامه 🍓</button>
+    </div>
+
+    <!-- Step 2: Letter Content -->
+    <article class="letter-card" id="letterCard">
+      <div class="letter-header">
+        <span class="letter-badge">تولدت مبارک 🎈</span>
+      </div>
+
+      <div class="letter-body">
+        <p>دختر کوچولوی من، تولدت مبارکمون باشه. این متنی که قراره بخونی از ته دلم برات نوشتم و دوس دارم همیشه یادت بمونتشون و هرچند وقت یکبار بیای بخونیش.</p>
+        <p>نمیدونی چقدر خوشحالم که تونستم توی تولدت، یکسال بزرگتر شدنت حضور داشته باشم. از اولین باری که چشمم بهت خورد تا همین نقطه‌ای که توش هستیم تو همیشه برای من یچیز متفاوت بودی. همون چیزی که انگار ذهنم منتظرش بود، همون حس دخترونه و زنونه‌ای که همیشه دنبالش بودم.</p>
+        <p>هنوزم از مسافرت شمال گرفته تا تک‌تک خاطرات و تجربه‌هایی که باهم داشتیم برای من قشنگ‌ترین چیزایین که می‌تونم بهشون فکر کنم. دوس دارم همیشه تلاش کنم که تورو تو خوشحال‌ترین و بهترین حالتت ببینم.</p>
+        <p>بدون که تو کنارت پارسا رو داری توی هر شرایطی. و بدون که من بی‌نهایت عاشقتم.</p>
+      </div>
+
+      <div class="signature">تولدت مبارک توت فرنگی کوچولوی من 🍓👩‍❤️‍💋‍👨🎈</div>
+    </article>
+  </div>
+
+  <!-- Mini Music Player -->
+  <div class="player-bar" id="playerBar">
+    <button class="play-toggle" id="playToggle" aria-label="Play or Pause">▶</button>
+    <div class="track-info">
+      <div class="track-title">Joji — Die For You</div>
+      <div class="progress-row">
+        <div class="progress-bar" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="time-label" id="timeLabel">0:00</span>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgMusic" src="Joji - Die For You.mp3" loop preload="auto"></audio>
+
+  <script>
+    // Soft bokeh & starfield animation
+    const canvas = document.getElementById('sky-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function createParticles() {
+      particles = [];
+      const count = Math.min(45, Math.floor(window.innerWidth / 12));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 14 + 2,
+          vy: -(Math.random() * 0.35 + 0.1),
+          vx: (Math.random() - 0.5) * 0.2,
+          alpha: Math.random() * 0.35 + 0.08,
+          isStar: Math.random() > 0.65,
+          color: Math.random() > 0.5 ? '249, 168, 212' : '216, 180, 254'
+        });
+      }
+    }
+
+    function animateSky() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
+        p.y += p.vy;
+        p.x += p.vx;
+        if (p.y < -20) p.y = canvas.height + 20;
+        if (p.x < -20) p.x = canvas.width + 20;
+        if (p.x > canvas.width + 20) p.x = -20;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.isStar ? Math.min(p.r, 2.2) : p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.color}, ${p.isStar ? p.alpha * 1.8 : p.alpha * 0.45})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(animateSky);
+    }
+
+    resizeCanvas();
+    createParticles();
+    animateSky();
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      createParticles();
+    });
+
+    // Letter & Audio Interaction
+    const coverScreen = document.getElementById('coverScreen');
+    const letterCard = document.getElementById('letterCard');
+    const playerBar = document.getElementById('playerBar');
+    const openBtn = document.getElementById('openBtn');
+    const audio = document.getElementById('bgMusic');
+    const playToggle = document.getElementById('playToggle');
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+    const timeLabel = document.getElementById('timeLabel');
+
+    function formatTime(sec) {
+      if (!isFinite(sec)) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function updatePlayIcon() {
+      playToggle.textContent = audio.paused ? '▶' : '❚❚';
+    }
+
+    openBtn.addEventListener('click', () => {
+      coverScreen.classList.add('hidden');
+      letterCard.classList.add('visible');
+      playerBar.classList.add('visible');
+      audio.play().then(updatePlayIcon).catch(() => {
+        updatePlayIcon();
+      });
+    });
+
+    playToggle.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play().then(updatePlayIcon).catch(() => {});
+      } else {
+        audio.pause();
+        updatePlayIcon();
+      }
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) {
+        const pct = (audio.currentTime / audio.duration) * 100;
+        progressFill.style.width = `${pct}%`;
+        timeLabel.textContent = formatTime(audio.currentTime);
+      }
+    });
+
+    audio.addEventListener('play', updatePlayIcon);
+    audio.addEventListener('pause', updatePlayIcon);
+
+    progressBar.addEventListener('click', (e) => {
+      if (!audio.duration) return;
+      const rect = progressBar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      audio.currentTime = ratio * audio.duration;
+    });
+  </script>
+</body>
+</html>
